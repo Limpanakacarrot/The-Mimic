@@ -1,4 +1,3 @@
-
 local PLACE_SCRIPTS = {
     [6243699076] = {
         Name = "Lobby",
