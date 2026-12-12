@@ -58,6 +58,53 @@ local function getPathFromTable(path)
     return current
 end
 
+
+local floorNames = {
+    "6thFloor",
+    "5thFloor",
+    "4thFloor",
+    "3rdFloor",
+    "2ndFloor",
+    "1stFloor"
+}
+
+local function getFloorNumber(floorName)
+    local value = workspace:FindFirstChild("Section1")
+        and workspace.Section1:FindFirstChild("PlayerObjective")
+        and workspace.Section1.PlayerObjective:FindFirstChild("CodeNumbers")
+        and workspace.Section1.PlayerObjective.CodeNumbers:FindFirstChild(floorName)
+        and workspace.Section1.PlayerObjective.CodeNumbers[floorName]:FindFirstChild("SurfaceGui")
+        and workspace.Section1.PlayerObjective.CodeNumbers[floorName].SurfaceGui:FindFirstChild("Random")
+
+    if not value then
+        return "-"
+    end
+
+    if value:IsA("TextLabel") or value:IsA("TextButton") or value:IsA("TextBox") then
+        return tostring(value.Text):match("%d+") or "?"
+    end
+
+    return "?"
+end
+
+local function updateFloorCode()
+    local code = {}
+
+    for _, floorName in ipairs(floorNames) do
+        table.insert(code, getFloorNumber(floorName))
+    end
+
+    local codeString = table.concat(code)
+    local emblem = Window.Emblem
+
+    if emblem then
+        pcall(function()
+            emblem:SetText(codeString)
+            emblem:SetSub("CODE")
+        end)
+    end
+end
+
 local function getAdornee(object)
     if not object then
         return nil
@@ -309,6 +356,7 @@ task.spawn(function()
     while running and Window.Running do
         pcall(function()
             refreshESP()
+            updateFloorCode()
         end)
 
         task.wait(0.25)
