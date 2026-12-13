@@ -58,6 +58,50 @@ local function getPathFromTable(path)
     return current
 end
 
+local floorNames = {
+    "6thFloor",
+    "5thFloor",
+    "4thFloor",
+    "3rdFloor",
+    "2ndFloor",
+    "1stFloor"
+}
+
+local function getFloorNumber(floorName)
+    local value = getPathFromTable({
+        "Section1",
+        "PlayerObjective",
+        "CodeNumbers",
+        floorName,
+        "SurfaceGui",
+        "Random"
+    })
+
+    if value and (value:IsA("TextLabel") or value:IsA("TextButton") or value:IsA("TextBox")) then
+        return tostring(value.Text):match("%d") or "-"
+    end
+
+    return "-"
+end
+
+local function updateFloorCode()
+    local code = {}
+
+    for _, floorName in ipairs(floorNames) do
+        table.insert(code, getFloorNumber(floorName))
+    end
+
+    local codeString = table.concat(code)
+    local emblem = Window.Emblem
+
+    if emblem then
+        pcall(function()
+            emblem:SetText(codeString)
+            emblem:SetSub("CODE")
+        end)
+    end
+end
+
 local function getAdornee(object)
     if not object then
         return nil
@@ -214,17 +258,19 @@ local function refreshESP()
     end
 
     if weakpointESPEnabled then
-        for _, descendant in ipairs(workspace:GetDescendants()) do
-            if descendant.Name == "WeakPoints" then
-                local points = descendant:FindFirstChild("Points")
-                if points then
-                    for _, object in ipairs(getTargets(points)) do
-                        desired[object] = {
-                            Name = "WEAKPOINT",
-                            Color = Color3.fromRGB(80, 190, 255),
-                            Category = "Weakpoint"
-                        }
-                    end
+        local weakPoints = getPathFromTable({"Section5", "WeakPoints", "Points"})
+        local pointGroups = weakPoints and weakPoints:GetChildren()
+        local eyeGroup = pointGroups and pointGroups[4]
+
+        if eyeGroup then
+            for _, eye in ipairs(eyeGroup:GetChildren()) do
+                if string.find(eye.Name, "Eye", 1, true)
+                    and (eye:IsA("Model") or eye:IsA("BasePart")) then
+                    desired[eye] = {
+                        Name = eye.Name,
+                        Color = Color3.fromRGB(80, 190, 255),
+                        Category = "Weakpoint"
+                    }
                 end
             end
         end
@@ -328,6 +374,7 @@ task.spawn(function()
     while running and Window.Running do
         pcall(function()
             refreshESP()
+            updateFloorCode()
         end)
 
         task.wait(0.25)
