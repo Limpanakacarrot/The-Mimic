@@ -23,6 +23,7 @@ local yenESPEnabled = false
 local rescueESPEnabled = false
 local monsterESPEnabled = false
 local weakpointESPEnabled = false
+local playerESPEnabled = false
 
 local espObjects = {}
 
@@ -30,7 +31,6 @@ local monsterTargets = {
     {Path = {"Section2", "Floor1", "Monster", "Tenome"}, Name = "TENOME"},
     {Path = {"Section2", "Floor2", "Monster", "Rin"}, Name = "RIN"},
     {Path = {"Section2", "Floor3", "Monster", "Tsukiya"}, Name = "TSUKIYA"},
-
     {Path = {"Section4", "Monster2", "Rin2"}, Name = "RIN"},
     {Path = {"Section4", "Monster", "Enzukai2"}, Name = "ENZUKAI"},
     {Path = {"Section4", "Monster3", "Tenome2"}, Name = "TENOME"},
@@ -42,7 +42,6 @@ local monsterTargets = {
     {Path = {"Section3", "Monster", "Senzai"}, Name = "SENZAI"},
     {Path = {"Section3", "SkillCheckMonster", "Kutsu"}, Name = "KUTSU"}
 }
-
 
 local function getPathFromTable(path)
     local current = workspace
@@ -122,7 +121,6 @@ local function getAdornee(object)
 
     return object:FindFirstChildWhichIsA("BasePart", true)
 end
-
 
 local function removeESP(object)
     local data = espObjects[object]
@@ -215,6 +213,22 @@ end
 local function refreshESP()
     local desired = {}
 
+    if playerESPEnabled then
+        for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+            if player ~= game:GetService("Players").LocalPlayer then
+                local character = player.Character
+
+                if character then
+                    desired[character] = {
+                        Name = player.DisplayName,
+                        Color = Color3.fromRGB(180, 120, 255),
+                        Category = "Player"
+                    }
+                end
+            end
+        end
+    end
+
     if yenESPEnabled then
         for _, descendant in ipairs(workspace:GetDescendants()) do
             if descendant.Name == "Yen" then
@@ -306,6 +320,16 @@ end
 ESPTab:AddSection("ESP")
 
 ESPTab:AddToggle({
+    Title = "Player ESP",
+    Description = "Highlights other players and displays their names.",
+    Default = false,
+    Callback = function(value)
+        playerESPEnabled = value
+        refreshESP()
+    end
+})
+
+ESPTab:AddToggle({
     Title = "Yen ESP",
     Description = "Highlights Yen spawns anywhere in workspace.",
     Default = false,
@@ -374,6 +398,7 @@ Window:OnUnload(function()
     rescueESPEnabled = false
     monsterESPEnabled = false
     weakpointESPEnabled = false
+    playerESPEnabled = false
 
     clearESP()
 end)
