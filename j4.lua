@@ -161,23 +161,27 @@ local function createESP(object, label, color, category)
     highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
     highlight.Parent = object
 
-    local billboard = Instance.new("BillboardGui")
-    billboard.Name = "LimpraryESPLabel"
-    billboard.Adornee = getAdornee(object)
-    billboard.Size = UDim2.fromOffset(150, 35)
-    billboard.StudsOffset = Vector3.new(0, 3, 0)
-    billboard.AlwaysOnTop = true
-    billboard.Parent = object
+    local billboard
 
-    local textLabel = Instance.new("TextLabel")
-    textLabel.Size = UDim2.fromScale(1, 1)
-    textLabel.BackgroundTransparency = 1
-    textLabel.Text = label
-    textLabel.TextColor3 = color
-    textLabel.TextStrokeTransparency = 0
-    textLabel.TextScaled = true
-    textLabel.Font = Enum.Font.GothamBold
-    textLabel.Parent = billboard
+    if label and label ~= "" then
+        billboard = Instance.new("BillboardGui")
+        billboard.Name = "LimpraryESPLabel"
+        billboard.Adornee = getAdornee(object)
+        billboard.Size = UDim2.fromOffset(150, 35)
+        billboard.StudsOffset = Vector3.new(0, 3, 0)
+        billboard.AlwaysOnTop = true
+        billboard.Parent = object
+
+        local textLabel = Instance.new("TextLabel")
+        textLabel.Size = UDim2.fromScale(1, 1)
+        textLabel.BackgroundTransparency = 1
+        textLabel.Text = label
+        textLabel.TextColor3 = color
+        textLabel.TextStrokeTransparency = 0
+        textLabel.TextScaled = true
+        textLabel.Font = Enum.Font.GothamBold
+        textLabel.Parent = billboard
+    end
 
     espObjects[object] = {
         Highlight = highlight,
@@ -258,19 +262,23 @@ local function refreshESP()
     end
 
     if weakpointESPEnabled then
-        local weakPoints = getPathFromTable({"Section5", "WeakPoints", "Points"})
-        local pointGroups = weakPoints and weakPoints:GetChildren()
-        local eyeGroup = pointGroups and pointGroups[4]
+        for _, weakPoints in ipairs(workspace:GetDescendants()) do
+            if weakPoints.Name == "WeakPoints" then
+                local points = weakPoints:FindFirstChild("Points")
 
-        if eyeGroup then
-            for _, eye in ipairs(eyeGroup:GetChildren()) do
-                if string.find(eye.Name, "Eye", 1, true)
-                    and (eye:IsA("Model") or eye:IsA("BasePart")) then
-                    desired[eye] = {
-                        Name = eye.Name,
-                        Color = Color3.fromRGB(80, 190, 255),
-                        Category = "Weakpoint"
-                    }
+                if points then
+                    for _, pointGroup in ipairs(points:GetChildren()) do
+                        for _, eye in ipairs(pointGroup:GetChildren()) do
+                            if string.find(eye.Name, "Eye", 1, true)
+                                and (eye:IsA("Model") or eye:IsA("BasePart")) then
+                                desired[eye] = {
+                                    Name = nil,
+                                    Color = Color3.fromRGB(80, 190, 255),
+                                    Category = "Weakpoint"
+                                }
+                            end
+                        end
+                    end
                 end
             end
         end
