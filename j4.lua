@@ -28,12 +28,12 @@ local playerESPEnabled = false
 local espObjects = {}
 
 local monsterTargets = {
-    {Path = {"Section2", "Floor1", "Monster", "Tenome"}, Name = "TENOME"},
+    {Path = {"Section2", "Floor1", "Monster", "Tenome"}, Name = "KYŌGI"},
     {Path = {"Section2", "Floor2", "Monster", "Rin"}, Name = "RIN"},
     {Path = {"Section2", "Floor3", "Monster", "Tsukiya"}, Name = "TSUKIYA"},
     {Path = {"Section4", "Monster2", "Rin2"}, Name = "RIN"},
     {Path = {"Section4", "Monster", "Enzukai2"}, Name = "ENZUKAI"},
-    {Path = {"Section4", "Monster3", "Tenome2"}, Name = "TENOME"},
+    {Path = {"Section4", "Monster3", "Tenome2"}, Name = "KYŌGI"},
     {Path = {"Section4", "Monster4", "Tsukiya2"}, Name = "TSUKIYA"},
     {Path = {"Section4", "BossMonster", "EnzukaiRyu"}, Name = "ENZUKAI RYU"},
     {Path = {"Section5", "FinalForm", "Moves", "SummonSenzai", "Senzai"}, Name = "SENZAI"},
@@ -240,7 +240,7 @@ local function refreshESP()
 
                 for _, object in ipairs(targets) do
                     desired[object] = {
-                        Name = "YEN",
+                        Name = nil,
                         Color = Color3.fromRGB(255, 215, 0),
                         Category = "Yen"
                     }
