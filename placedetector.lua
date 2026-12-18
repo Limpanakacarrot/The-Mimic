@@ -1,4 +1,3 @@
-
 local PLACE_SCRIPTS = {
     [6243699076] = {
         Name = "Lobby",
@@ -18,29 +17,33 @@ local QUEUE =
     or queueonteleport
     or (syn and syn.queue_on_teleport)
 
-local function executeLoader()
-    local source = game:HttpGet(LOADER_URL)
-    assert(source and #source > 0, "Loader download returned empty content")
-
-    local fn, err = loadstring(source)
-    assert(fn, err)
-
-    fn()
-end
-
 if QUEUE then
-    local queued, err = pcall(function()
-        QUEUE([[
-            task.wait(2)
-            loadstring(game:HttpGet("https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/loader.lua"))()
-        ]])
-    end)
+    local bootstrap = string.format([[
+        repeat task.wait() until game:IsLoaded()
+        task.wait(3)
 
-    if not queued then
-        warn("[The Mimic] Teleport queue failed: " .. tostring(err))
+        local success, err = pcall(function()
+            local source = game:HttpGet(%q)
+            assert(source and #source > 0, "Empty loader")
+            local fn, loadError = loadstring(source)
+            assert(fn, loadError)
+            fn()
+        end)
+
+        if not success then
+            warn("[The Mimic] Auto-execution failed: " .. tostring(err))
+        end
+    ]], LOADER_URL)
+
+    local success, err = pcall(QUEUE, bootstrap)
+
+    if success then
+        print("[The Mimic] Auto-execution queued")
+    else
+        warn("[The Mimic] Queue failed: " .. tostring(err))
     end
 else
-    warn("[The Mimic] Teleport execution queue unavailable")
+    warn("[The Mimic] Executor does not support teleport queueing")
 end
 
 local placeId = game.PlaceId
