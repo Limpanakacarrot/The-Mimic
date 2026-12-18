@@ -10,6 +10,18 @@ local PLACE_SCRIPTS = {
     }
 }
 
+local QUEUE = queue_on_teleport or queueonteleport or syn and syn.queue_on_teleport
+
+local LOADER = [[
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/loader.lua"))()
+]]
+
+if QUEUE then
+    QUEUE(LOADER)
+else
+    warn("[The Mimic] Teleport execution queue unavailable")
+end
+
 local placeId = game.PlaceId
 local scriptData = PLACE_SCRIPTS[placeId]
 
