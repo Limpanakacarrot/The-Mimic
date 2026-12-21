@@ -1,3 +1,7 @@
+if _G.MimicESPCleanup then
+    pcall(_G.MimicESPCleanup)
+end
+
 local Library = loadstring(game:HttpGet(
     "https://raw.githubusercontent.com/Limpanakacarrot/limprary/main/Limprary.lua"
 ))()
@@ -10,12 +14,13 @@ local Window = Library:CreateWindow({
     Hue = 142,
     Profile = true,
     Emblem = {
-        Text = "------",
-        Sub = "ESP"
+        Text = "Jealousy",
+        Sub = "2"
     }
 })
 
 local ESPTab = Window:AddTab("ESP")
+local KanjiTab = Window:AddTab("Kanji")
 
 local running = true
 local yenESPEnabled = false
@@ -28,8 +33,7 @@ local function getAdornee(object)
     end
 
     if object:IsA("Model") then
-        return object.PrimaryPart
-            or object:FindFirstChildWhichIsA("BasePart", true)
+        return object.PrimaryPart or object:FindFirstChildWhichIsA("BasePart", true)
     end
 
     return nil
@@ -73,29 +77,26 @@ local function createESP(object, label, color)
     highlight.Parent = object
 
     local billboard
+    local adornee = getAdornee(object)
 
-    if label then
-        local adornee = getAdornee(object)
+    if label and adornee then
+        billboard = Instance.new("BillboardGui")
+        billboard.Name = "LimpraryESPLabel"
+        billboard.Adornee = adornee
+        billboard.Size = UDim2.fromOffset(150, 35)
+        billboard.StudsOffset = Vector3.new(0, 3, 0)
+        billboard.AlwaysOnTop = true
+        billboard.Parent = object
 
-        if adornee then
-            billboard = Instance.new("BillboardGui")
-            billboard.Name = "LimpraryESPLabel"
-            billboard.Adornee = adornee
-            billboard.Size = UDim2.fromOffset(150, 35)
-            billboard.StudsOffset = Vector3.new(0, 3, 0)
-            billboard.AlwaysOnTop = true
-            billboard.Parent = object
-
-            local textLabel = Instance.new("TextLabel")
-            textLabel.Size = UDim2.fromScale(1, 1)
-            textLabel.BackgroundTransparency = 1
-            textLabel.Text = label
-            textLabel.TextColor3 = color
-            textLabel.TextStrokeTransparency = 0
-            textLabel.TextScaled = true
-            textLabel.Font = Enum.Font.GothamBold
-            textLabel.Parent = billboard
-        end
+        local textLabel = Instance.new("TextLabel")
+        textLabel.Size = UDim2.fromScale(1, 1)
+        textLabel.BackgroundTransparency = 1
+        textLabel.Text = label
+        textLabel.TextColor3 = color
+        textLabel.TextStrokeTransparency = 0
+        textLabel.TextScaled = true
+        textLabel.Font = Enum.Font.GothamBold
+        textLabel.Parent = billboard
     end
 
     espObjects[object] = {
@@ -129,17 +130,13 @@ local function refreshESP()
 
     if yenESPEnabled then
         local folder = workspace:FindFirstChild("MimicCurrencySpawns")
+        local yen = folder and folder:FindFirstChild("Yen")
 
-        if folder then
-            local yen = folder:FindFirstChild("Yen")
-
-            if yen then
-                for _, object in ipairs(getTargets(yen)) do
-                    desired[object] = {
-                        Name = nil,
-                        Color = Color3.fromRGB(255, 215, 0)
-                    }
-                end
+        if yen then
+            for _, object in ipairs(getTargets(yen)) do
+                desired[object] = {
+                    Color = Color3.fromRGB(255, 215, 0)
+                }
             end
         end
     end
@@ -172,12 +169,6 @@ local function refreshESP()
     end
 end
 
-local function clearESP()
-    for object in pairs(espObjects) do
-        removeESP(object)
-    end
-end
-
 ESPTab:AddSection("ESP")
 
 ESPTab:AddToggle({
@@ -192,7 +183,7 @@ ESPTab:AddToggle({
 
 ESPTab:AddToggle({
     Title = "Ashina ESP",
-    Description = "Highlights Ashina in the new chapter.",
+    Description = "Highlights Ashina.",
     Default = false,
     Callback = function(value)
         ashinaESPEnabled = value
@@ -200,20 +191,144 @@ ESPTab:AddToggle({
     end
 })
 
-Window:AddSettingsTab()
+KanjiTab:AddSection("Kanji Finder")
 
-Window:OnUnload(function()
+local KanjiStatus = KanjiTab:AddStatus({
+    Title = "Kanji Scanner",
+    Line1 = "Searching for Kanji...",
+    Line2 = "0 entries found"
+})
+
+local Gallery = KanjiTab:AddGallery({
+    Title = "Discovered Kanji",
+    Columns = 3,
+    CellHeight = 110,
+    Items = {}
+})
+
+local lastSignature = ""
+
+local function getKanjiFolder()
+    local chapter = workspace:FindFirstChild("{0x821273291733}")
+    local section = chapter and chapter:FindFirstChild("{0x614461743212}")
+    local puzzle = section and section:FindFirstChild("Puzzle")
+
+    return puzzle and puzzle:FindFirstChild("Kanji")
+end
+
+local function scanKanji()
+    local folder = getKanjiFolder()
+
+    if not folder then
+        KanjiStatus:SetLines("Waiting for Kanji folder...", "0 entries found")
+        KanjiStatus:SetActive(false)
+        return
+    end
+
+    local results = {}
+    local seen = {}
+
+    local function inspect(object)
+        local surface
+
+        if object:IsA("SurfaceGui") then
+            surface = object
+        else
+            surface = object:FindFirstChild("SurfaceGui", true)
+        end
+
+        if not surface or seen[surface] then
+            return
+        end
+
+        local image = surface:FindFirstChild("ImageLabel", true)
+        local number = surface:FindFirstChild("TextLabel", true)
+
+        if not image or not number then
+            return
+        end
+
+        if not image:IsA("ImageLabel") then
+            return
+        end
+
+        if image.Image == "" then
+            return
+        end
+
+        seen[surface] = true
+
+        table.insert(results, {
+            Image = image.Image,
+            Number = number.Text
+        })
+    end
+
+    inspect(folder)
+
+    for _, descendant in ipairs(folder:GetDescendants()) do
+        inspect(descendant)
+    end
+
+    table.sort(results, function(a, b)
+        local na = tonumber(a.Number)
+        local nb = tonumber(b.Number)
+
+        if na and nb then
+            return na < nb
+        end
+
+        return a.Number < b.Number
+    end)
+
+    local signatureParts = {}
+
+    for _, entry in ipairs(results) do
+        table.insert(signatureParts, entry.Number .. "|" .. entry.Image)
+    end
+
+    local signature = table.concat(signatureParts, ";")
+
+    if signature ~= lastSignature then
+        lastSignature = signature
+        Gallery:Clear()
+
+        for _, entry in ipairs(results) do
+            Gallery:AddItem({
+                Image = entry.Image,
+                Title = entry.Number
+            })
+        end
+    end
+
+    KanjiStatus:SetLines(
+        "Scanning Kanji folder",
+        tostring(#results) .. " entries found"
+    )
+
+    KanjiStatus:SetActive(#results > 0)
+end
+
+local function cleanup()
     running = false
     yenESPEnabled = false
     ashinaESPEnabled = false
-    clearESP()
-end)
+
+    for object in pairs(espObjects) do
+        removeESP(object)
+    end
+end
+
+_G.MimicESPCleanup = cleanup
+
+Window:OnUnload(cleanup)
 
 task.spawn(function()
     while running and Window.Running do
         pcall(refreshESP)
-        task.wait(0.25)
+        pcall(scanKanji)
+        task.wait(0.5)
     end
 
-    clearESP()
+    cleanup()
 end)
