@@ -6,9 +6,6 @@ local Library = loadstring(game:HttpGet(
     "https://raw.githubusercontent.com/Limpanakacarrot/limprary/main/Limprary.lua"
 ))()
 
-local Players = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-
 local Window = Library:CreateWindow({
     Title = "The Mimic",
     Id = "TheMimic",
@@ -26,7 +23,6 @@ local ESPTab = Window:AddTab("ESP")
 local KanjiTab = Window:AddTab("Kanji")
 
 local running = true
-local playerESPEnabled = false
 local yenESPEnabled = false
 local ashinaESPEnabled = false
 local espObjects = {}
@@ -132,21 +128,6 @@ end
 local function refreshESP()
     local desired = {}
 
-    if playerESPEnabled then
-        for _, player in ipairs(Players:GetPlayers()) do
-            if player ~= LocalPlayer then
-                local character = player.Character
-
-                if character and character:FindFirstChild("HumanoidRootPart") then
-                    desired[character] = {
-                        Name = player.DisplayName,
-                        Color = Color3.fromRGB(80, 200, 255)
-                    }
-                end
-            end
-        end
-    end
-
     if yenESPEnabled then
         local folder = workspace:FindFirstChild("MimicCurrencySpawns")
         local yen = folder and folder:FindFirstChild("Yen")
@@ -189,16 +170,6 @@ local function refreshESP()
 end
 
 ESPTab:AddSection("ESP")
-
-ESPTab:AddToggle({
-    Title = "Player ESP",
-    Description = "Highlights other players and displays their names.",
-    Default = false,
-    Callback = function(value)
-        playerESPEnabled = value
-        refreshESP()
-    end
-})
 
 ESPTab:AddToggle({
     Title = "Yen ESP",
@@ -340,7 +311,6 @@ end
 
 local function cleanup()
     running = false
-    playerESPEnabled = false
     yenESPEnabled = false
     ashinaESPEnabled = false
 
