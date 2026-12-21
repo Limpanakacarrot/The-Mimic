@@ -7,6 +7,11 @@ local PLACE_SCRIPTS = {
     [96354063422506] = {
         Name = "Jealousy 4",
         URL = "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/j4.lua"
+    },
+    
+    [13489800654] = {
+        Name = "Jealousy 2",
+        URL = "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/j2.lua"
     }
 }
 
