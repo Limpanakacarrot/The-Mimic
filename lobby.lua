@@ -54,8 +54,13 @@ ScriptsTab:AddParagraph({
 })
 
 ScriptsTab:AddParagraph({
+    Title = "Jealousy 2",
+    Text = "PlaceId: 13489800654\nStatus: Available\nESP/kanji."
+})
+
+ScriptsTab:AddParagraph({
     Title = "Jealousy 4",
-    Text = "PlaceId: 96354063422506\nStatus: Available\nIncludes Yen ESP, Monster ESP, Weakpoint ESP and Rescue NPC ESP."
+    Text = "PlaceId: 96354063422506\nStatus: Available\nESP/code."
 })
 
 ScriptsTab:AddDivider()
