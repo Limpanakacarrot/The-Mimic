@@ -28,8 +28,17 @@ local KanjiTab = Window:AddTab("Kanji")
 local running = true
 local playerESPEnabled = false
 local yenESPEnabled = false
-local ashinaESPEnabled = false
+local monsterESPEnabled = false
+
 local espObjects = {}
+local monsterObjects = {}
+local scanToken = 0
+
+local MONSTERS = {
+    Mother = Color3.fromRGB(255, 45, 45),
+    Daughter = Color3.fromRGB(50, 255, 80),
+    Ashina = Color3.fromRGB(255, 45, 45)
+}
 
 local function getAdornee(object)
     if object:IsA("BasePart") then
@@ -109,6 +118,57 @@ local function createESP(object, label, color)
     }
 end
 
+local function updateMonster(object)
+    if not monsterESPEnabled or not object then
+        return
+    end
+
+    local color = MONSTERS[object.Name]
+
+    if not color then
+        return
+    end
+
+    if not object:IsA("Model") and not object:IsA("BasePart") then
+        return
+    end
+
+    if monsterObjects[object] then
+        return
+    end
+
+    monsterObjects[object] = true
+    createESP(object, nil, color)
+end
+
+local function removeMonster(object)
+    if monsterObjects[object] then
+        removeESP(object)
+        monsterObjects[object] = nil
+    end
+end
+
+local function scanMonsters()
+    scanToken += 1
+    local currentToken = scanToken
+
+    task.spawn(function()
+        local descendants = workspace:GetDescendants()
+
+        for i = 1, #descendants do
+            if not running or not monsterESPEnabled or currentToken ~= scanToken then
+                return
+            end
+
+            updateMonster(descendants[i])
+
+            if i % 150 == 0 then
+                task.wait()
+            end
+        end
+    end)
+end
+
 local function getTargets(object)
     local targets = {}
 
@@ -160,24 +220,11 @@ local function refreshESP()
         end
     end
 
-    if ashinaESPEnabled then
-        local chapter = workspace:FindFirstChild("{0x794274176152}")
-        local section = chapter and chapter:FindFirstChild("{0x271655694248}")
-        local ashina = section and section:FindFirstChild("Ashina")
-
-        if ashina then
-            for _, object in ipairs(getTargets(ashina)) do
-                desired[object] = {
-                    Name = "ASHINA",
-                    Color = Color3.fromRGB(255, 65, 65)
-                }
-            end
-        end
-    end
-
     for object in pairs(espObjects) do
-        if not desired[object] or not object.Parent then
-            removeESP(object)
+        if not monsterObjects[object] then
+            if not desired[object] or not object.Parent then
+                removeESP(object)
+            end
         end
     end
 
@@ -187,6 +234,16 @@ local function refreshESP()
         end
     end
 end
+
+local descendantAddedConnection = workspace.DescendantAdded:Connect(function(object)
+    if monsterESPEnabled then
+        updateMonster(object)
+    end
+end)
+
+local descendantRemovingConnection = workspace.DescendantRemoving:Connect(function(object)
+    removeMonster(object)
+end)
 
 ESPTab:AddSection("ESP")
 
@@ -211,12 +268,23 @@ ESPTab:AddToggle({
 })
 
 ESPTab:AddToggle({
-    Title = "Ashina ESP",
-    Description = "Highlights Ashina.",
+    Title = "Monster ESP",
+    Description = "Highlights Mother, Daughter and Ashina anywhere in Workspace.",
     Default = false,
     Callback = function(value)
-        ashinaESPEnabled = value
-        refreshESP()
+        monsterESPEnabled = value
+
+        if value then
+            scanMonsters()
+        else
+            scanToken += 1
+
+            for object in pairs(monsterObjects) do
+                removeESP(object)
+            end
+
+            table.clear(monsterObjects)
+        end
     end
 })
 
@@ -335,14 +403,25 @@ local function scanKanji()
 end
 
 local function cleanup()
+    if not running then
+        return
+    end
+
     running = false
+    scanToken += 1
+
     playerESPEnabled = false
     yenESPEnabled = false
-    ashinaESPEnabled = false
+    monsterESPEnabled = false
+
+    descendantAddedConnection:Disconnect()
+    descendantRemovingConnection:Disconnect()
 
     for object in pairs(espObjects) do
         removeESP(object)
     end
+
+    table.clear(monsterObjects)
 end
 
 _G.MimicESPCleanup = cleanup
@@ -353,7 +432,7 @@ task.spawn(function()
     while running and Window.Running do
         pcall(refreshESP)
         pcall(scanKanji)
-        task.wait(0.5)
+        task.wait(1)
     end
 
     cleanup()
