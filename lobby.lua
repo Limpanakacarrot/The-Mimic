@@ -4,6 +4,9 @@ local Library = loadstring(game:HttpGet(
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local REGISTRY_URL = "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/places.json"
 
 local Player = Players.LocalPlayer
 
@@ -41,36 +44,120 @@ HomeTab:AddParagraph({
     Text = "PlaceId: " .. tostring(game.PlaceId)
 })
 
-HomeTab:AddParagraph({
+local SupportedParagraph = HomeTab:AddParagraph({
     Title = "Supported Places",
-    Text = "2 scripts currently registered."
+    Text = "Loading..."
 })
 
 ScriptsTab:AddSection("Available Scripts")
 
-ScriptsTab:AddParagraph({
-    Title = "Lobby",
-    Text = "PlaceId: 6243699076\nStatus: Available\nThe Mimic lobby interface."
+local function FetchPlaces()
+    for Attempt = 1, 3 do
+        local Success, Data = pcall(function()
+            return HttpService:JSONDecode(game:HttpGet(REGISTRY_URL))
+        end)
+
+        if Success and type(Data) == "table" then
+            return Data
+        end
+
+        if Attempt < 3 then
+            task.wait(Attempt * 2)
+        end
+    end
+
+    return nil
+end
+
+-- The main id first, then any extra ones from placeIds
+local function GetPlaceIds(MainId, Data)
+    local Ids = {MainId}
+    local Seen = {[MainId] = true}
+
+    if type(Data.placeIds) == "table" then
+        for _, Id in ipairs(Data.placeIds) do
+            local Text = tostring(Id)
+
+            if not Seen[Text] then
+                Seen[Text] = true
+                table.insert(Ids, Text)
+            end
+        end
+    end
+
+    return Ids
+end
+
+local function GetScripts(Places)
+    local Scripts = {}
+
+    for MainId, Data in pairs(Places) do
+        if type(Data) == "table" then
+            local Ids = GetPlaceIds(MainId, Data)
+            local Text = (#Ids > 1 and "PlaceIds: " or "PlaceId: ") ..
+                table.concat(Ids, ", ") ..
+                "\nStatus: Available"
+
+            if type(Data.description) == "string" and Data.description ~= "" then
+                Text = Text .. "\n" .. Data.description
+            end
+
+            table.insert(Scripts, {
+                Title = tostring(Data.name or "Unknown"),
+                Text = Text
+            })
+        end
+    end
+
+    table.sort(Scripts, function(A, B)
+        return A.Title:lower() < B.Title:lower()
+    end)
+
+    return Scripts
+end
+
+local FirstScript = ScriptsTab:AddParagraph({
+    Title = "Loading",
+    Text = "Fetching the script list..."
 })
 
-ScriptsTab:AddParagraph({
-    Title = "Jealousy 2",
-    Text = "PlaceId: 13489800654\nStatus: Available\nESP/kanji/notes."
-})
+-- Runs separately so the other tabs do not wait for the download
+task.spawn(function()
+    local Places = FetchPlaces()
 
-ScriptsTab:AddParagraph({
-    Title = "Jealousy 4",
-    Text = "PlaceId: 96354063422506\nStatus: Available\nESP/code."
-})
+    if Places then
+        local Scripts = GetScripts(Places)
 
-ScriptsTab:AddDivider()
+        SupportedParagraph:Set(
+            nil,
+            #Scripts .. (#Scripts == 1 and " script" or " scripts") .. " currently registered."
+        )
 
-ScriptsTab:AddSection("Coming Later")
+        if #Scripts == 0 then
+            FirstScript:Set("No Scripts", "No scripts are registered yet.")
+        end
 
-ScriptsTab:AddParagraph({
-    Title = "More Scripts",
-    Text = "Additional chapters and experiences will be listed here as they become available."
-})
+        for Index, Script in ipairs(Scripts) do
+            if Index == 1 then
+                FirstScript:Set(Script.Title, Script.Text)
+            else
+                ScriptsTab:AddParagraph(Script)
+            end
+        end
+    else
+        SupportedParagraph:Set(nil, "The script list could not be loaded.")
+        FirstScript:Set("Could Not Load Scripts", "places.json could not be loaded. Run the script again to retry.")
+    end
+
+    ScriptsTab:AddDivider()
+
+    ScriptsTab:AddSection("Coming Later")
+
+    ScriptsTab:AddParagraph({
+        Title = "More Scripts",
+        Text = "Additional chapters and experiences will be listed here as they become available."
+    })
+end)
 
 local SkinsInfo = ReplicatedStorage
     :WaitForChild("Inventory")
