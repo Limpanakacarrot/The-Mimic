@@ -193,103 +193,522 @@ Player:GetAttributeChangedSignal("ProfileCurrency_Premium"):Connect(UpdateCurren
 
 UpdateCurrency()
 
-local LanternDescriptions = {
-    Lantern = "Default lantern. Given to every player.",
-
-    SpiritLantern = "Complete Control's Book: Chapter II on Nightmare.",
-    CorruptedLantern = "Complete Control's Book: Chapter III on Nightmare.",
-    Saigomo = "Complete Control's Book: Chapter IV on Nightmare.",
-
-    Tenome = "Complete Jealousy's Book: Chapter I on Normal.",
-    Futakuchi = "Complete Jealousy's Book: Chapter I on Nightmare.",
-    ChochinLantern = "Complete Jealousy's Book: Chapter II on Normal.",
-    Chihiro = "Complete Jealousy's Book: Chapter III on Normal.",
-    GrinDemon = "Complete Jealousy's Book: Chapter III on Nightmare.",
-    WhiteFlame = "Complete Jealousy's Book: Chapter IV on Normal and choose to kill Enzukai.",
-    TenomeHand = "Complete Jealousy's Book: Chapter IV on Normal and choose to kill Senzai.",
-    EnzukaiHead = "Complete Jealousy's Book: Chapter IV on Nightmare.",
-
-    WhaleLantern = "Buy PonPon for 1,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-    UshiOni = "Buy Zuboshi for 1,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-    GozuMezuLantern = "Buy Gozu and Mezu for 6,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-    Senzai = "Buy Senzai for 10,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-    SenzaiNM = "Buy Alternate Senzai for 8,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-    EnzukaiDForm = "Buy Enzukai-Ryujin for 10,000 Yen in Jealousy's Book shop after the required Nightmare clear.",
-
-    RageCage = "Complete Rage's Book: Chapter I on Normal.",
-    Gata = "Complete Rage's Book: Chapter I on Nightmare.",
-    Tama = "Buy Tama for 3,000 Yen in Rage's Book shop after clearing Rage's Book: Chapter I on Nightmare.",
-    Baidama = "Buy Baidama for 4,000 Yen in Rage's Book shop after clearing Rage's Book: Chapter I on Nightmare.",
-    Akari = "Buy Akari for 4,000 Yen in Rage's Book shop after clearing Rage's Book: Chapter I on Nightmare.",
-    AkariNM = "Buy Bloodlusted Akari for 25,000 Yen in Rage's Book shop after clearing Rage's Book: Chapter I on Nightmare.",
-    MukiBlade = "Buy Muki Blade for 9,000 Yen in Rage's Book shop after clearing Rage's Book: Chapter I on Nightmare.",
-    Egao = "Complete Egao's random encounter in Rage's Book: Chapter I. The encounter has a 5% spawn chance.",
-
-    Duality = "Complete The Witch Trials on Nightmare.",
-    Shinigami = "Complete Death's Challenge.",
-    HiachiPuppet = "Complete all three chapters of The Mimic Classic.",
-
-    Taiyo = "Collect 60 candy during Halloween Trials, then speak to Kabocha in the Gamemodes Lobby.",
-    KabochaRe = "Complete Halloween Trials during the Halloween event.",
-    Fujin = "Earn the Hall of Fame speedrun reward. Rage's Book: Chapter I has used a 16-minute time limit.",
-    Raijin = "Awarded to Hall of Fame winners.",
-
-    DimitraOrb = "Clear Nightmare Circus 2026 on Normal.",
-    DimitraNM = "Clear Nightmare Circus 2026 on Nightmare.",
-    BunnyRingMaster = "Catch the hat rabbit during Dimitra's second phase in Nightmare Circus.",
-    Bunny = "Legacy Magic Bunny reward: complete Nightmare Circus on Nightmare during the 2022 Halloween event.",
-
-    BiwaLantern = "Retired anniversary reward. Complete all Control's Book chapters on Nightmare and purchase it for 6,700 Yen during the anniversary event.",
-    BloxySamurai = "Retired event reward. Join The Mimic during the Roblox Innovation Awards voting event (August 9–12, 2024).",
-    ["1BVisits"] = "Retired event reward. Join The Mimic during the 1 billion visits celebration (May 30–September 20, 2025).",
-    GreedfulAngel = "Former 1,500 Robux gamepass. Sales ended March 30, 2024.",
-    ChenooBoi = "Retired Winter 2023 event reward. Complete Snowy Hell during that event.",
-    ChenooXmas = "Retired Winter 2025 event reward. Complete Snowy Hell during that event.",
-    EasterBunny = "Retired Easter reward. Collect 7,500 Gold in The Mimic: The Hunt (First Edition) and buy the badge from an Egg Monster.",
-    JackBox = "Legacy Nightmare Circus reward. Earned by completing the original Nightmare Circus on Normal before its 2026 return update.",
-    pumpkin1 = "Retired Halloween Trials reward.",
-    pumpkin2 = "Retired Halloween Trials reward.",
-    Xperiment = "Limited-time Xperiment collaboration reward. Complete the event while it is available.",
-    SakuraGP = "Sakura-no-Hikari gamepass. Check the in-game gamepass shop.",
-    Lantern2x = "Purchase the 2x Lantern gamepass.",
-    VIPLantern = "Purchase the VIP gamepass.",
-    Shinisamu = "Limited-time gamepass lantern. Check the in-game shop for current availability.",
-
-    NureLantern = "Unlock requirement not reliably identified.",
-    Pochi = "Unlock requirement not reliably identified.",
-    HellFlower = "Unlock requirement not reliably identified.",
-    Lampus = "Unlock requirement not reliably identified.",
-    Hiachi = "Unlock requirement not reliably identified.",
-    HiachiB = "Unlock requirement not reliably identified.",
-    HiachiHollow = "Unlock requirement not reliably identified.",
-    KoiFish = "Unlock requirement not reliably identified.",
-    VampireLantern = "Unlock requirement not reliably identified.",
-    YureiHead = "Unlock requirement not reliably identified.",
-    TWTLantern = "Unlock requirement not reliably identified.",
-    GroupLantern = "Special lantern. Unlock requirement not reliably identified.",
-    ModLantern = "Special lantern. Availability may be restricted.",
-    QALantern = "Special lantern. Availability may be restricted.",
-    ["$ Mimicry"] = "Special lantern. Unlock requirement not reliably identified.",
-    ["$ SussySlayer"] = "Special lantern. Unlock requirement not reliably identified."
+-- Status: Obtainable, Paid (Robux), Unobtainable, Unknown, or the season it returns in
+-- Image: file on the Mimic wiki, used for lanterns you do not own
+local LanternData = {
+    Lantern = {
+        Name = "Default Lantern",
+        Status = "Obtainable",
+        How = "Every player starts with this one.",
+        Image = "4/4b/13523883525.png"
+    },
+    SpiritLantern = {
+        Name = "Butterfly Spirit",
+        Status = "Obtainable",
+        How = "Beat Control's Book: Chapter II on Nightmare.",
+        Image = "9/9e/Spiriticon.png"
+    },
+    CorruptedLantern = {
+        Name = "Corrupted",
+        Status = "Obtainable",
+        How = "Beat Control's Book: Chapter III on Nightmare.",
+        Image = "f/f0/Corruptedicon.png"
+    },
+    Kusunoki = {
+        Name = "Kusunoki",
+        Status = "Obtainable",
+        How = "Beat Control's Book: Chapter IV on Nightmare. You also get Saigomo.",
+        Image = "c/cd/Kusonokiicon.png"
+    },
+    Saigomo = {
+        Name = "Saigomo",
+        Status = "Obtainable",
+        How = "Beat Control's Book: Chapter IV on Nightmare. You also get Kusunoki.",
+        Image = "8/82/Samanasty.png"
+    },
+    Tenome = {
+        Name = "Tenome",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter I on Normal.",
+        Image = "d/d0/Kyogiicon.png"
+    },
+    Futakuchi = {
+        Name = "Futakuchi Onna",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter I on Nightmare.",
+        Image = "2/2a/Mioicon.png"
+    },
+    ChochinLantern = {
+        Name = "Chochin Obake",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter II on Normal.",
+        Image = "3/31/Paperlantern.png"
+    },
+    HellFlower = {
+        Name = "Michiko",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter III on Normal.",
+        Image = "3/30/15466190484.png"
+    },
+    GrinDemon = {
+        Name = "Grin Demon",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter III on Nightmare.",
+        Image = "0/06/15926717386.png"
+    },
+    WhiteFlame = {
+        Name = "Shiroi Hono",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter IV on Normal. Choose to kill Enzukai (good ending).",
+        Image = "8/8c/WhiteFlameLanternIcon.png"
+    },
+    TenomeHand = {
+        Name = "Kyogi's Hand",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter IV on Normal. Choose to kill Senzai (bad ending).",
+        Image = "4/42/TenomeHandLantern.png"
+    },
+    EnzukaiHead = {
+        Name = "Enzukai",
+        Status = "Obtainable",
+        How = "Beat Jealousy's Book: Chapter IV on Nightmare.",
+        Image = "c/c3/EnzukaiHeadLantern.png"
+    },
+    WhaleLantern = {
+        Name = "PonPon",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 1,000 Yen. You must clear Jealousy's Book: Chapter II on Nightmare first.",
+        Image = "a/a2/13485952577.png"
+    },
+    UshiOni = {
+        Name = "Zuboshi",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 1,000 Yen. You must clear Jealousy's Book: Chapter II on Nightmare first.",
+        Image = "b/b1/13501883839.png"
+    },
+    NureLantern = {
+        Name = "Nagisa",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 1,500 Yen. You must clear Jealousy's Book: Chapter II on Nightmare first.",
+        Image = "f/f7/13286921494.png"
+    },
+    Pochi = {
+        Name = "Mochi",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 2,000 Yen. You must clear Jealousy's Book: Chapter III on Nightmare first.",
+        Image = "0/04/15965450114.png"
+    },
+    GozuMezuLantern = {
+        Name = "Gozu and Mezu",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 6,000 Yen. You must clear Jealousy's Book: Chapter III on Nightmare first.",
+        Image = "8/8f/15956853296.png"
+    },
+    Chihiro = {
+        Name = "Mother and Daughter",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 4,000 Yen. You must clear Jealousy's Book: Chapter IV on Nightmare first.",
+        Image = "9/9a/KurayamiAndChihiroLantern.png"
+    },
+    SenzaiNM = {
+        Name = "Alternate Senzai",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 8,000 Yen. You must clear Jealousy's Book: Chapter IV on Nightmare first.",
+        Image = "d/da/NMSenzaiLanternIcon.png"
+    },
+    Senzai = {
+        Name = "Senzai",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 10,000 Yen. You must clear Jealousy's Book: Chapter IV on Nightmare first.",
+        Image = "f/f9/SenzaiLanternIcon.png"
+    },
+    EnzukaiDForm = {
+        Name = "Enzukai-Ryujin",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 10,000 Yen. You must clear Jealousy's Book: Chapter IV on Nightmare first.",
+        Image = "d/d6/EnzukaiDragonLantern.png"
+    },
+    RageCage = {
+        Name = "Rage's Cage",
+        Status = "Obtainable",
+        How = "Beat Rage's Book: Chapter I on Normal.",
+        Image = "e/ef/RageCageIcon.png"
+    },
+    Gata = {
+        Name = "Gata",
+        Status = "Obtainable",
+        How = "Beat Rage's Book: Chapter I on Nightmare.",
+        Image = "f/fb/GataLanternIcon.png"
+    },
+    Egao = {
+        Name = "Egao",
+        Status = "Obtainable",
+        How = "Survive Egao's random encounter in Rage's Book: Chapter I. She has a 5% chance to appear.",
+        Image = "1/16/0fa6dd06e3fbe7a55227fc5b3dade55c.png"
+    },
+    Tama = {
+        Name = "Tama",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 3,000 Yen. You must clear Rage's Book: Chapter I on Nightmare first.",
+        Image = "7/79/TamaLanternIcon.png"
+    },
+    Baidama = {
+        Name = "Baidama",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 4,000 Yen. You must clear Rage's Book: Chapter I on Nightmare first.",
+        Image = "6/60/BaigaiLanternIcon.png"
+    },
+    Akari = {
+        Name = "Akari",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 4,000 Yen. You must clear Rage's Book: Chapter I on Nightmare first.",
+        Image = "2/22/AkariLanternIcon.png"
+    },
+    MukiBlade = {
+        Name = "Muki Blade",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 9,000 Yen. You must clear Rage's Book: Chapter I on Nightmare first.",
+        Image = "b/b4/MukiBladeIcon.png"
+    },
+    AkariNM = {
+        Name = "Bloodlusted Akari",
+        Status = "Obtainable",
+        How = "Buy it in the lobby shop for 25,000 Yen. You must clear Rage's Book: Chapter I on Nightmare first.",
+        Image = "5/5f/AkariNightmareLanternIcon.png"
+    },
+    Duality = {
+        Name = "Duality",
+        Status = "Obtainable",
+        How = "Beat The Witch Trials on Nightmare.",
+        Image = "8/86/13523882804.png"
+    },
+    Shinigami = {
+        Name = "Shinigami",
+        Status = "Obtainable",
+        How = "Complete Death's Challenge. Talk to Aka Manto in Control's Book: Chapter I to enter it.",
+        Image = "5/58/Shinicon.png"
+    },
+    HiachiPuppet = {
+        Name = "Puppet Hiachi",
+        Status = "Obtainable",
+        How = "Beat all three chapters of The Mimic Classic (a separate game), then join The Mimic.",
+        Image = "6/68/16011783680.png"
+    },
+    GroupLantern = {
+        Name = "Community",
+        Status = "Obtainable",
+        How = "Free. Join the CTStudio group, like the game, then claim it at the Community Lantern stand in the lobby.",
+        Image = "0/0e/CommunityLanternIcon.png"
+    },
+    DimitraOrb = {
+        Name = "Dimitra Orb",
+        Status = "Obtainable",
+        How = "Beat Nightmare Circus on Normal.",
+        Image = "c/c3/DimtrasOrb.png"
+    },
+    BunnyRingMaster = {
+        Name = "Bunny Ringmaster",
+        Status = "Obtainable",
+        How = "In Nightmare Circus, catch the magic bunny during Dimitra's second phase, then finish the fight. The bunny does not always appear.",
+        Image = "8/8c/OneLastShowBadge.png"
+    },
+    Lampus = {
+        Name = "Krampus",
+        Status = "Christmas",
+        How = "Beat Christmas Trials on Nightmare. Only playable in the Christmas season.",
+        Image = "b/b0/13523884018.png"
+    },
+    KabochaRe = {
+        Name = "2024 Kabocha",
+        Status = "Halloween",
+        How = "Beat Halloween Trials. Only playable in the Halloween season.",
+        Image = "d/df/LanternIcon.png"
+    },
+    Taiyo = {
+        Name = "Taiyo",
+        Status = "Halloween",
+        How = "Collect 60 candy in Halloween Trials, then talk to Kabocha in the lobby. Only in the Halloween season.",
+        Image = "1/1f/LanternIcon1.png"
+    },
+    Lantern2x = {
+        Name = "2x Lantern",
+        Status = "Paid",
+        How = "Gamepass, 30 Robux in the lobby shop.",
+        Image = "d/da/13523884433.png"
+    },
+    VIPLantern = {
+        Name = "VIP",
+        Status = "Paid",
+        How = "Comes with the VIP gamepass, listed at 699 Robux in the lobby shop.",
+        Image = "d/de/VIPLanternIcon2025.png"
+    },
+    SakuraGP = {
+        Name = "Sakura-no-Hikari",
+        Status = "Paid",
+        How = "Gamepass, 499 Robux in the lobby shop.",
+        Image = "3/3b/SakuranoHikariIcon.png"
+    },
+    Fujin = {
+        Name = "Fujin",
+        Status = "Unobtainable",
+        How = "Beat a new chapter under the time limit during its Hall of Fame event. Only possible while such an event is running.",
+        Image = "7/72/FujinLantern.png"
+    },
+    Raijin = {
+        Name = "Raijin",
+        Status = "Unobtainable",
+        How = "Given to Hall of Fame winners only.",
+        Image = "1/1e/Rajin.png"
+    },
+    JackBox = {
+        Name = "Jack the Balloon",
+        Status = "Unobtainable",
+        How = "Was the Normal reward of the old Nightmare Circus. Removed in July 2026.",
+        Image = "f/f5/JackIcon.png"
+    },
+    Bunny = {
+        Name = "Magic Bunny",
+        Status = "Unobtainable",
+        How = "Was the Nightmare reward of Nightmare Circus during Halloween 2022.",
+        Image = "7/73/Bunnylanternicon.png"
+    },
+    DimitraNM = {
+        Name = "Nightmare Dimitra",
+        Status = "Unobtainable",
+        How = "Was the Nightmare reward of the new Nightmare Circus. Ended December 12, 2026.",
+        Image = "f/ff/DimitraDefeatedIcon.png"
+    },
+    HiachiHollow = {
+        Name = "Hollow Hiachi",
+        Status = "Unobtainable",
+        How = "Was the reward of The Hollow event. Ended November 3, 2026.",
+        Image = "b/ba/HollowHiachiIcon.png"
+    },
+    Xperiment = {
+        Name = "Xperiment",
+        Status = "Unobtainable",
+        How = "Was the reward of the Ken Carson collaboration. Ended November 3, 2026.",
+        Image = "c/c1/X-GataIcon.png"
+    },
+    BiwaLantern = {
+        Name = "Cursed Biwa",
+        Status = "Unobtainable",
+        How = "Was sold for 6,700 Yen during the 5th anniversary event. Ended January 29, 2026.",
+        Image = "c/c0/Mimic2026AnniversaryLantern.png"
+    },
+    ChenooXmas = {
+        Name = "Santa Chenoo",
+        Status = "Unobtainable",
+        How = "Was the reward of Snowy Hell in winter 2025. Ended January 2026.",
+        Image = "7/74/2025Chenoolantern.png"
+    },
+    ChenooBoi = {
+        Name = "Baby Chenoo",
+        Status = "Unobtainable",
+        How = "Was the reward of the first Snowy Hell event. Ended March 2024.",
+        Image = "5/57/15616119826.png"
+    },
+    MusicBoxRonnie = {
+        Name = "Music Box Ronnie",
+        Status = "Unobtainable",
+        How = "Was the reward of the Halloween Spotlight event. Ended November 3, 2025.",
+        Image = "2/2d/ChibiRonnieIcon.png"
+    },
+    ["1BVisits"] = {
+        Name = "Sakura (1B Visits)",
+        Status = "Unobtainable",
+        How = "Was given for playing during the 1 billion visits event. Ended September 2025.",
+        Image = "4/41/1BillionVisitsLanternIcon.png"
+    },
+    BloxySamurai = {
+        Name = "Bloxy Samurai",
+        Status = "Unobtainable",
+        How = "Was given for playing during the Roblox Innovation Awards vote in August 2024.",
+        Image = "5/52/LanternIcon2.png"
+    },
+    EasterBunny = {
+        Name = "Easter",
+        Status = "Unobtainable",
+        How = "Was sold for 7,500 Gold in The Hunt: First Edition in 2024.",
+        Image = "2/22/Ester.png"
+    },
+    Hiachi = {
+        Name = "Shiniachi (2021)",
+        Status = "Unobtainable",
+        How = "Was the reward of Hiachi's Request during Halloween 2021.",
+        Image = "c/ce/13523884114.png"
+    },
+    HiachiB = {
+        Name = "Shiniachi (2023)",
+        Status = "Unobtainable",
+        How = "Was the reward of Hiachi's Request during the January 2023 anniversary.",
+        Image = "e/ec/Shiniachi2icon.png"
+    },
+    pumpkin1 = {
+        Name = "Wicked Pumpkin",
+        Status = "Unobtainable",
+        How = "Was a reward of the old Halloween Trials, before the 2024 remake.",
+        Image = "f/f4/13523883358.png"
+    },
+    pumpkin2 = {
+        Name = "2021 Kabocha",
+        Status = "Unobtainable",
+        How = "Was a reward of the old Halloween Trials, before the 2024 remake.",
+        Image = "a/a2/13523883157.png"
+    },
+    VampireLantern = {
+        Name = "Lord of the Night",
+        Status = "Unobtainable",
+        How = "Was a limited 1,499 Robux gamepass. Removed December 2, 2026.",
+        Image = "1/18/LordOfTheNight.png"
+    },
+    Shinisamu = {
+        Name = "Shinisamu",
+        Status = "Unobtainable",
+        How = "Was a limited 1,499 Robux gamepass. No longer sold.",
+        Image = "7/72/Shinisamuicon.png"
+    },
+    KoiFish = {
+        Name = "Shirokuro Koi",
+        Status = "Unobtainable",
+        How = "Was a limited 1,499 Robux gamepass. No longer sold.",
+        Image = "2/22/KoifishlanternIconnew.png"
+    },
+    YureiHead = {
+        Name = "The Yurei",
+        Status = "Unobtainable",
+        How = "Was a limited 1,050 Robux gamepass. No longer sold.",
+        Image = "c/cd/17564921543.png"
+    },
+    GreedfulAngel = {
+        Name = "Greedful Angel",
+        Status = "Unobtainable",
+        How = "Was a limited 1,500 Robux gamepass. No longer sold.",
+        Image = "1/12/15943116551.png"
+    },
+    Kishin = {
+        Name = "Nightmare Three-Eyed",
+        Status = "Unobtainable",
+        How = "Was a limited 1,250 Robux gamepass. No longer sold.",
+        Image = "9/9e/Kishinicon.png"
+    },
+    ["$ SussySlayer"] = {
+        Name = "Sussy Slayer",
+        Status = "Unobtainable",
+        How = "Developers only.",
+        Image = "c/cb/7429238070.png"
+    },
+    ["$ Mimicry"] = {
+        Name = "Mimicry",
+        Status = "Unknown",
+        How = "No public information found. Probably developers only."
+    },
+    ModLantern = {
+        Name = "Mod Lantern",
+        Status = "Unknown",
+        How = "No public information found. Probably staff only."
+    },
+    QALantern = {
+        Name = "QA Lantern",
+        Status = "Unknown",
+        How = "No public information found. Probably staff only."
+    },
+    TWTLantern = {
+        Name = "TWT Lantern",
+        Status = "Unknown",
+        How = "No public information found."
+    }
 }
 
-local UnobtainableLanterns = {
-    JackBox = true,
-    BiwaLantern = true,
-    BloxySamurai = true,
-    ["1BVisits"] = true,
-    GreedfulAngel = true,
-    ChenooBoi = true,
-    ChenooXmas = true,
-    EasterBunny = true,
-    Bunny = true,
-    DimitraOrb = true,
-    DimitraNM = true,
-    BunnyRingMaster = true,
-    pumpkin1 = true,
-    pumpkin2 = true,
-    Xperiment = true
+local WIKI_IMAGES = "https://static.wikia.nocookie.net/mimic/images/"
+
+-- Months in which seasonal lanterns can be earned
+local Seasons = {
+    Halloween = {[10] = true, [11] = true},
+    Christmas = {[12] = true, [1] = true}
 }
+
+local StatusInfo = {
+    Obtainable = {
+        Order = 1,
+        Label = "Not owned, obtainable",
+        Background = Color3.fromRGB(75, 28, 32),
+        Border = Color3.fromRGB(255, 65, 65)
+    },
+    Paid = {
+        Order = 2,
+        Label = "Not owned, costs Robux",
+        Background = Color3.fromRGB(78, 64, 18),
+        Border = Color3.fromRGB(255, 205, 60)
+    },
+    Unknown = {
+        Order = 3,
+        Label = "Not owned, unknown",
+        Background = Color3.fromRGB(48, 48, 52),
+        Border = Color3.fromRGB(150, 150, 160)
+    },
+    Unobtainable = {
+        Order = 4,
+        Label = "Not owned, unobtainable right now",
+        Background = Color3.fromRGB(25, 45, 85),
+        Border = Color3.fromRGB(75, 145, 255)
+    },
+    Owned = {
+        Order = 5,
+        Label = "Owned",
+        Background = Color3.fromRGB(22, 66, 38),
+        Border = Color3.fromRGB(70, 220, 120)
+    }
+}
+
+-- "Kusunoki_Lantern" and "kusunoki" both become "kusunoki"
+local function Simplify(Text)
+    return (Text:lower():gsub("[^%w]", ""):gsub("lantern", ""))
+end
+
+local SimpleNames = {}
+
+for _, Data in pairs(LanternData) do
+    SimpleNames[Simplify(Data.Name)] = Data
+end
+
+for Key, Data in pairs(LanternData) do
+    local Simple = Simplify(Key)
+
+    if Simple ~= "" then
+        SimpleNames[Simple] = Data
+    end
+end
+
+local function GetData(Name)
+    return LanternData[Name] or SimpleNames[Simplify(Name)]
+end
+
+local function GetStatus(Data, Owned)
+    if Owned then
+        return "Owned"
+    end
+
+    local Status = Data and Data.Status or "Unknown"
+    local Season = Seasons[Status]
+
+    if Season then
+        return Season[os.date("*t").month] and "Obtainable" or "Unobtainable"
+    end
+
+    return Status
+end
+
+local CanLoadUrls = type(writefile) == "function"
+    and (type(getcustomasset) == "function" or type(getsynasset) == "function")
+
+local function IsImage(Value)
+    return type(Value) == "string" and (
+        Value:match("^%d%d%d+$") ~= nil
+        or Value:match("^rbx") ~= nil
+        or Value:match("^https?://") ~= nil
+    )
+end
 
 local function GetImage(Object)
     if not Object then
@@ -303,13 +722,13 @@ local function GetImage(Object)
     for _, Name in ipairs({"Image", "Icon", "ImageId", "IconId"}) do
         local Attribute = Object:GetAttribute(Name)
 
-        if Attribute ~= nil then
+        if Attribute ~= nil and IsImage(tostring(Attribute)) then
             return tostring(Attribute)
         end
 
         local Value = Object:FindFirstChild(Name, true)
 
-        if Value and Value:IsA("ValueBase") then
+        if Value and Value:IsA("ValueBase") and IsImage(tostring(Value.Value)) then
             return tostring(Value.Value)
         end
     end
@@ -325,15 +744,31 @@ local function GetImage(Object)
     return ""
 end
 
+-- Your inventory icon first, then the wiki image, then whatever the game stores
+local function GetLanternImage(Object, OwnedItem, Data)
+    local Icon = OwnedItem and OwnedItem:FindFirstChild("ItemIcon")
+    local InventoryImage = GetImage(Icon)
+
+    if InventoryImage ~= "" then
+        return InventoryImage
+    end
+
+    if CanLoadUrls and Data and Data.Image then
+        return WIKI_IMAGES .. Data.Image .. "/revision/latest/scale-to-width-down/256?format=original"
+    end
+
+    return GetImage(Object)
+end
+
 local function GetDescription(Object)
     if not Object then
         return "Unlock information is not available."
     end
 
-    local Description = LanternDescriptions[Object.Name]
+    local Data = GetData(Object.Name)
 
-    if Description then
-        return Description
+    if Data then
+        return Data.How
     end
 
     local Names = {
@@ -369,8 +804,16 @@ end
 local Lanterns = {}
 
 for _, Item in ipairs(SkinsInfo:GetChildren()) do
+    local Data = GetData(Item.Name)
+
+    if not Data then
+        warn("[The Mimic] No lantern data for: " .. Item.Name)
+    end
+
     table.insert(Lanterns, {
         Name = Item.Name,
+        DisplayName = Data and Data.Name or Item.Name,
+        Data = Data,
         Object = Item
     })
 end
@@ -392,6 +835,16 @@ local SearchBox = LanternTab:AddTextbox({
 
 local SearchInput = SearchBox.Instance:FindFirstChildWhichIsA("TextBox", true)
 
+LanternTab:AddParagraph({
+    Title = "Colors",
+    Text = '<font color="#46DC78">Green</font>: owned\n' ..
+        '<font color="#FF4141">Red</font>: not owned, can be earned in the game\n' ..
+        '<font color="#FFCD3C">Yellow</font>: not owned, costs Robux\n' ..
+        '<font color="#4B91FF">Blue</font>: not owned, unobtainable right now\n' ..
+        '<font color="#9696A0">Gray</font>: not owned, no reliable information\n' ..
+        "Click a lantern to see how to get it."
+})
+
 local Gallery = LanternTab:AddGallery({
     Title = "Lantern Collection",
     Columns = 4,
@@ -403,122 +856,101 @@ local CollectionParagraph = LanternTab:AddParagraph({
     Text = "Loading lanterns..."
 })
 
+-- The theme resets cell colors, so they are remembered and applied again
+local CellColors = {}
+
+Window:OnTheme(function()
+    for Cell, Color in pairs(CellColors) do
+        Cell.BackgroundColor3 = Color
+    end
+end)
+
 RefreshGallery = function()
     Gallery:Clear()
+    CellColors = {}
 
-    local OwnedCount = 0
-    local UnownedCount = 0
-    local UnobtainableCount = 0
+    local Counts = {
+        Owned = 0,
+        Obtainable = 0,
+        Paid = 0,
+        Unobtainable = 0,
+        Unknown = 0
+    }
     local Sorted = {}
+    local Query = SearchQuery:lower()
 
     for _, Lantern in ipairs(Lanterns) do
         local OwnedItem = Grid:FindFirstChild(Lantern.Name)
-        local Owned = OwnedItem ~= nil
-        local Unobtainable = UnobtainableLanterns[Lantern.Name] == true
+        local Status = GetStatus(Lantern.Data, OwnedItem ~= nil)
 
-        if Owned then
-            OwnedCount += 1
-        else
-            UnownedCount += 1
+        Counts[Status] = Counts[Status] + 1
 
-            if Unobtainable then
-                UnobtainableCount += 1
-            end
-        end
-
-        local Image = GetImage(Lantern.Object)
-
-        if OwnedItem then
-            local Icon = OwnedItem:FindFirstChild("ItemIcon")
-
-            if Icon then
-                local InventoryImage = GetImage(Icon)
-
-                if InventoryImage ~= "" then
-                    Image = InventoryImage
-                end
-            end
-        end
-
-        local MatchesSearch = SearchQuery == "" or
-            Lantern.Name:lower():find(SearchQuery:lower(), 1, true)
+        local MatchesSearch = Query == ""
+            or Lantern.DisplayName:lower():find(Query, 1, true)
+            or Lantern.Name:lower():find(Query, 1, true)
 
         if MatchesSearch then
             table.insert(Sorted, {
                 Name = Lantern.Name,
+                DisplayName = Lantern.DisplayName,
+                Data = Lantern.Data,
                 Object = Lantern.Object,
-                Owned = Owned,
-                Unobtainable = Unobtainable,
-                Image = Image
+                Status = Status,
+                Image = GetLanternImage(Lantern.Object, OwnedItem, Lantern.Data)
             })
         end
     end
 
     table.sort(Sorted, function(A, B)
-        if A.Owned ~= B.Owned then
-            return not A.Owned
+        local OrderA = StatusInfo[A.Status].Order
+        local OrderB = StatusInfo[B.Status].Order
+
+        if OrderA ~= OrderB then
+            return OrderA < OrderB
         end
 
-        if A.Unobtainable ~= B.Unobtainable then
-            return not A.Unobtainable
-        end
-
-        return A.Name:lower() < B.Name:lower()
+        return A.DisplayName:lower() < B.DisplayName:lower()
     end)
 
     CollectionParagraph:Set(
         "Collection",
         "Total: " .. tostring(#Lanterns) ..
-        "\nOwned: " .. tostring(OwnedCount) ..
-        "\nUnowned: " .. tostring(UnownedCount) ..
-        "\nUnobtainable: " .. tostring(UnobtainableCount) ..
+        "\nOwned: " .. tostring(Counts.Owned) ..
+        "\nObtainable: " .. tostring(Counts.Obtainable) ..
+        "\nPaid: " .. tostring(Counts.Paid) ..
+        "\nUnobtainable: " .. tostring(Counts.Unobtainable) ..
+        "\nUnknown: " .. tostring(Counts.Unknown) ..
         "\nShowing: " .. tostring(#Sorted)
     )
 
     for _, Lantern in ipairs(Sorted) do
-        local Status = Lantern.Owned and " ✓" or
-            (Lantern.Unobtainable and " [UNOBTAINABLE]" or " [LOCKED]")
+        local Info = StatusInfo[Lantern.Status]
 
         local Cell = Gallery:AddItem({
             Image = Lantern.Image,
-            Title = Lantern.Name .. Status,
+            Title = Lantern.DisplayName,
             Callback = function()
-                local CurrentOwned = Grid:FindFirstChild(Lantern.Name) ~= nil
-                local CurrentUnobtainable = UnobtainableLanterns[Lantern.Name] == true
-
-                local CurrentStatus
-
-                if CurrentOwned then
-                    CurrentStatus = "Owned"
-                elseif CurrentUnobtainable then
-                    CurrentStatus = "Unobtainable"
-                else
-                    CurrentStatus = "Not owned"
-                end
+                local Owned = Grid:FindFirstChild(Lantern.Name) ~= nil
+                local Current = StatusInfo[GetStatus(Lantern.Data, Owned)]
 
                 Window:Notify({
-                    Title = Lantern.Name,
-                    Text = "Status: " .. CurrentStatus ..
+                    Title = Lantern.DisplayName,
+                    Text = "Status: " .. Current.Label ..
                         "\n\nHow to obtain:\n" .. GetDescription(Lantern.Object),
+                    Image = Lantern.Image ~= "" and Lantern.Image or nil,
                     Duration = 9
                 })
             end
         })
 
-        if not Lantern.Owned then
-            local LockStroke = Instance.new("UIStroke")
-            LockStroke.Thickness = 2
-            LockStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-            LockStroke.Parent = Cell
+        local Border = Instance.new("UIStroke")
+        Border.Thickness = 2
+        Border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        Border.Color = Info.Border
+        Border.Parent = Cell
 
-            if Lantern.Unobtainable then
-                Cell.BackgroundColor3 = Color3.fromRGB(25, 45, 85)
-                LockStroke.Color = Color3.fromRGB(75, 145, 255)
-            else
-                Cell.BackgroundColor3 = Color3.fromRGB(75, 28, 32)
-                LockStroke.Color = Color3.fromRGB(255, 65, 65)
-            end
-        end
+        Cell.BackgroundColor3 = Info.Background
+        CellColors[Cell] = Info.Background
     end
 end
 
