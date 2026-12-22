@@ -55,7 +55,7 @@ ScriptsTab:AddParagraph({
 
 ScriptsTab:AddParagraph({
     Title = "Jealousy 2",
-    Text = "PlaceId: 13489800654\nStatus: Available\nESP/kanji."
+    Text = "PlaceId: 13489800654\nStatus: Available\nESP/kanji/notes."
 })
 
 ScriptsTab:AddParagraph({
