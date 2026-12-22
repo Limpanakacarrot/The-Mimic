@@ -15,7 +15,7 @@ local Window = Library:CreateWindow({
     Profile = true,
     Emblem = {
         Text = "1", 
-        Sub = "Chapter"
+        Sub = "Control"
     }
 })
 
