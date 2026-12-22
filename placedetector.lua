@@ -190,7 +190,27 @@ if not Places then
     return
 end
 
-local ScriptData = Places[tostring(game.PlaceId)]
+local function findPlace(places, placeId)
+    local direct = places[tostring(placeId)]
+
+    if direct then
+        return direct
+    end
+
+    for _, data in pairs(places) do
+        if type(data) == "table" and type(data.placeIds) == "table" then
+            for _, id in ipairs(data.placeIds) do
+                if tonumber(id) == placeId then
+                    return data
+                end
+            end
+        end
+    end
+
+    return nil
+end
+
+local ScriptData = findPlace(Places, game.PlaceId)
 
 if not ScriptData then
     warn("[The Mimic] Unsupported PlaceId: " .. tostring(game.PlaceId))
