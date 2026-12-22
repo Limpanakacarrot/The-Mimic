@@ -1,0 +1,84 @@
+local HttpService = game:GetService("HttpService")
+
+local Request = getgenv().request or getgenv().http_request or request
+
+local function Fetch(URL)
+    local Response = Request({
+        Url = URL,
+        Method = "GET"
+    })
+
+    if not Response or Response.StatusCode ~= 200 then
+        error("HTTP request failed: " .. URL)
+    end
+
+    return Response.Body
+end
+
+local Success, Response = pcall(function()
+    return Fetch("https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/refs/heads/main/places.json")
+end)
+
+if not Success then
+    warn("Failed to load PlaceId registry: " .. tostring(Response))
+    return
+end
+
+local DecodeSuccess, Places = pcall(function()
+    return HttpService:JSONDecode(Response)
+end)
+
+if not DecodeSuccess or typeof(Places) ~= "table" then
+    warn("Failed to decode PlaceId registry.")
+    return
+end
+
+local Place = Places[tostring(game.PlaceId)]
+
+if not Place then
+    local LibrarySource = Fetch("https://raw.githubusercontent.com/Limpanakacarrot/limprary/main/Limprary.lua")
+    local Library = loadstring(LibrarySource)()
+
+    local Window = Library:CreateWindow({
+        Title = "The Mimic",
+        Id = "TheMimicUnsupported",
+        Size = Vector2.new(400, 220),
+        MenuKey = Enum.KeyCode.R,
+        Hue = 142,
+        Profile = true,
+        Emblem = {
+            Text = "THE MIMIC",
+            Sub = "SCRIPTS"
+        }
+    })
+
+    local Tab = Window:AddTab("Home")
+
+    Tab:AddSection("Unsupported Experience")
+
+    Tab:AddParagraph({
+        Title = "No Script Available",
+        Text = "There is currently no script for this PlaceId.\n\nPlaceId: " .. tostring(game.PlaceId)
+    })
+
+    return
+end
+
+if typeof(Place.url) ~= "string" then
+    warn("Invalid script URL in registry.")
+    return
+end
+
+local ScriptSource = Fetch(Place.url)
+local CompiledScript = loadstring(ScriptSource)
+
+if not CompiledScript then
+    warn("Failed to compile " .. tostring(Place.name))
+    return
+end
+
+local RunSuccess, RunError = pcall(CompiledScript)
+
+if not RunSuccess then
+    warn("Failed to execute " .. tostring(Place.name) .. ": " .. tostring(RunError))
+end
