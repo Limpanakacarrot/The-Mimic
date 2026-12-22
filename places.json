@@ -1,19 +1,23 @@
 {
     "6243699076": {
         "name": "Lobby",
-        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/lobby.lua"
+        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/lobby.lua",
+        "description": "The Mimic lobby interface."
     },
     "6301638949": {
         "name": "Control 1",
         "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/c1.lua",
+        "description": "Teleports.",
         "placeIds": [6301638949, 6479231833, 6296321810]
     },
     "13489800654": {
         "name": "Jealousy 2",
-        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/j2.lua"
+        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/j2.lua",
+        "description": "ESP/kanji/notes."
     },
     "96354063422506": {
         "name": "Jealousy 4",
-        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/j4.lua"
+        "url": "https://raw.githubusercontent.com/Limpanakacarrot/The-Mimic/main/j4.lua",
+        "description": "ESP/code."
     }
 }
